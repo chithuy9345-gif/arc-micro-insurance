@@ -2,12 +2,20 @@
 pragma solidity ^0.8.20;
 
 interface IERC20 {
+    /// @notice transferFrom - core operation
     function transferFrom(address from, address to, uint256 amount) external returns (bool);
     function transfer(address to, uint256 amount) external returns (bool);
+    /// @notice balanceOf - core operation
     function balanceOf(address account) external view returns (uint256);
 }
 
+/// @title MicroInsurance
+/// @notice Core contract for MicroInsurance on Arc Network
+/// @dev Built with Foundry, deployed on Arc testnet (Chain ID: 5042002)
 contract MicroInsurance {
+    /// @notice Contract version
+    string public constant VERSION = "1.1.0";
+
     IERC20 public immutable usdc;
     address public arbiter;
 
@@ -33,6 +41,7 @@ contract MicroInsurance {
 
     modifier onlyArbiter() { require(msg.sender == arbiter, "NOT_ARBITER"); _; }
 
+    /// @notice createPolicy - core operation
     function createPolicy(uint256 premium, uint256 coverage) external {
         require(premium > 0 && coverage > premium, "BAD_PARAMS");
         require(usdc.transferFrom(msg.sender, address(this), premium), "PAY_FAILED");
@@ -41,6 +50,7 @@ contract MicroInsurance {
         emit PolicyCreated(policies.length - 1, msg.sender, premium, coverage);
     }
 
+    /// @notice approveClaim - core operation
     function approveClaim(uint256 id) external onlyArbiter {
         Policy storage p = policies[id];
         require(p.active && !p.claimed, "INVALID");
@@ -51,6 +61,7 @@ contract MicroInsurance {
         emit ClaimApproved(id, payout);
     }
 
+    /// @notice rejectClaim - core operation
     function rejectClaim(uint256 id) external onlyArbiter {
         Policy storage p = policies[id];
         require(p.active && !p.claimed, "INVALID");
